@@ -25,12 +25,10 @@ class FirebaseService {
       data.forEach((key, value) {
         final record =
             AttendanceRecord.fromJson(key, value as Map<dynamic, dynamic>);
-
         if (date == null || date.isEmpty || record.date == date) {
           records.add(record);
         }
       });
-
       records.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       return records;
     });
@@ -63,7 +61,14 @@ class FirebaseService {
 
   Future<List<String>> getClasses() async {
     final snapshot = await _database.child('classes').get();
-    if (snapshot.value == null) return ['Class A', 'Class B', 'Class C'];
+    if (snapshot.value == null) {
+      return [
+        'Section Alpha',
+        'Section Beta',
+        'Section Gamma',
+        'Section Delta'
+      ];
+    }
 
     final data = snapshot.value as Map<dynamic, dynamic>;
     return data.values.cast<String>().toList();
@@ -72,7 +77,42 @@ class FirebaseService {
   Future<List<String>> getStudents(String className) async {
     final snapshot = await _database.child('students/$className').get();
     if (snapshot.value == null) {
-      return ['Ali', 'Haider', 'Qasim', 'Hassan', 'Mustafa'];
+      switch (className) {
+        case 'Section Alpha':
+          return [
+            'Saira Adil',
+            'Laiba Adil',
+            'Fatima Noor',
+            'Manal Fatima',
+            'Taqdees Zahra'
+          ];
+        case 'Section Beta':
+          return [
+            'Huda Khan',
+            'Ayesha Khan',
+            'Zainab Ali',
+            'Sara Ahmed',
+            'Mariam Hussain'
+          ];
+        case 'Section Gamma':
+          return [
+            'Hira Tariq',
+            'Amina Raza',
+            'Zoya Malik',
+            'Omaira Siddiqui',
+            'Nadia Javed'
+          ];
+        case 'Section Delta':
+          return [
+            'Maryam Khan',
+            'Hania Khan',
+            'Noor Fatima',
+            'Zainab Sheikh',
+            'Areeba Qureshi'
+          ];
+        default:
+          return ['Saira Adil', 'Huda Khan', 'Nadia Javed'];
+      }
     }
 
     final data = snapshot.value as Map<dynamic, dynamic>;
@@ -95,6 +135,7 @@ class FirebaseService {
     );
 
     await credential.user?.updateDisplayName(name);
+
     if (credential.user != null) {
       await _database.child('users/${credential.user!.uid}').set({
         'name': name,

@@ -7,14 +7,14 @@ import 'services/firebase_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  
   await Firebase.initializeApp(
     options: const FirebaseOptions(
       apiKey: "AIzaSyA3ZVpupstieLGOYA7lwFftTJBecWTA6Sc",
       appId: "1:1015046327034:android:021af0c480ed4d95bcd743",
       messagingSenderId: "1015046327034",
       projectId: "attendanceapp-39a89",
-      databaseURL: "https://attendanceapp-39a89-default-rtdb.asia-southeast1.firebasedatabase.app",
+      databaseURL:
+          "https://attendanceapp-39a89-default-rtdb.asia-southeast1.firebasedatabase.app",
       storageBucket: "attendanceapp-39a89.firebasestorage.app",
     ),
   );
@@ -28,11 +28,26 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Classroom Attendance',
+      title: 'PresenceTrack',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF00897B),
+          brightness: Brightness.light,
+        ),
         useMaterial3: true,
+        cardTheme: CardThemeData(
+          elevation: 3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+          backgroundColor: Color(0xFF00897B),
+          foregroundColor: Colors.white,
+        ),
       ),
       home: const AuthWrapper(),
     );
@@ -46,12 +61,17 @@ class AuthWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     final firebaseService = FirebaseService();
 
-    return FutureBuilder<bool>(
+    return FutureBuilder(
       future: Future.value(firebaseService.isSignedIn()),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            backgroundColor: Color(0xFF00897B),
+            body: Center(
+              child: CircularProgressIndicator(
+                color: Colors.white,
+              ),
+            ),
           );
         }
 

@@ -62,12 +62,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedClass == null || _selectedStudent == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select class and student'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      _showSnackBar('Please select section and student', Colors.red);
       return;
     }
 
@@ -90,22 +85,13 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
       await _firebaseService.addAttendance(record);
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Attendance marked for ${record.studentName}'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        _showSnackBar('✓ Attendance recorded for ${record.studentName}',
+            const Color(0xFF00897B));
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        _showSnackBar('Error: $e', Colors.red);
       }
     } finally {
       if (mounted) {
@@ -114,145 +100,299 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
     }
   }
 
+  void _showSnackBar(String message, Color color) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: color,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Mark Attendance'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        elevation: 0,
+        backgroundColor: const Color(0xFF00897B),
+        leading: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Record Attendance',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w800,
+            fontSize: 20,
+          ),
+        ),
       ),
       body: _classes.isEmpty
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF00897B)))
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Card(
-                      child: InkWell(
-                        onTap: () async {
-                          final date = await showDatePicker(
-                            context: context,
-                            initialDate: DateTime.parse(_selectedDate),
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime.now(),
-                          );
-                          if (date != null) {
-                            setState(() {
-                              _selectedDate =
-                                  DateFormat('yyyy-MM-dd').format(date);
-                            });
-                          }
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.calendar_today,
-                                  color: Colors.blue),
-                              const SizedBox(width: 16),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Date',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF00897B), Color(0xFF00695C)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF00897B).withOpacity(0.4),
+                            blurRadius: 15,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () async {
+                            final date = await showDatePicker(
+                              context: context,
+                              initialDate: DateTime.parse(_selectedDate),
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime.now(),
+                              builder: (context, child) {
+                                return Theme(
+                                  data: Theme.of(context).copyWith(
+                                    colorScheme: const ColorScheme.light(
+                                        primary: Color(0xFF00897B)),
                                   ),
-                                  Text(
-                                    DateFormat('EEEE, MMMM dd, yyyy').format(
-                                      DateTime.parse(_selectedDate),
-                                    ),
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  child: child!,
+                                );
+                              },
+                            );
+                            if (date != null) {
+                              setState(() {
+                                _selectedDate =
+                                    DateFormat('yyyy-MM-dd').format(date);
+                              });
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(14),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.25),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
-                                ],
-                              ),
-                            ],
+                                  child: const Icon(Icons.event_note_rounded,
+                                      color: Colors.white, size: 32),
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Date Selected',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        DateFormat('EEEE, MMMM dd, yyyy')
+                                            .format(
+                                                DateTime.parse(_selectedDate)),
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Icon(Icons.edit_calendar_outlined,
+                                    color: Colors.white.withOpacity(0.9),
+                                    size: 26),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 16),
-
-                    DropdownButtonFormField<String>(
-                      value: _selectedClass,
-                      decoration: const InputDecoration(
-                        labelText: 'Select Class',
-                        prefixIcon: Icon(Icons.class_),
-                        border: OutlineInputBorder(),
+                    const SizedBox(height: 24),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text(
+                        'Select Section',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
-                      items: _classes.map((className) {
-                        return DropdownMenuItem(
-                          value: className,
-                          child: Text(className),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          _selectedClass = value;
-                          _loadStudents(value!);
-                        });
-                      },
-                      validator: (value) {
-                        if (value == null) return 'Please select a class';
-                        return null;
-                      },
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.grey.shade200),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.shade300,
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: DropdownButtonFormField<String>(
+                        value: _selectedClass,
+                        decoration: InputDecoration(
+                          prefixIcon: Container(
+                            margin: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF00897B).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.class_outlined,
+                                color: Color(0xFF00897B), size: 22),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
+                        ),
+                        items: _classes.map((className) {
+                          return DropdownMenuItem(
+                            value: className,
+                            child: Text(className,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedClass = value;
+                            _loadStudents(value!);
+                          });
+                        },
+                        validator: (value) {
+                          if (value == null) return 'Please select a section';
+                          return null;
+                        },
+                      ),
                     ),
 
-                    const SizedBox(height: 16),
-
+                    const SizedBox(height: 20),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text(
+                        'Select Student',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                    ),
                     _isLoadingStudents
-                        ? const Center(child: CircularProgressIndicator())
-                        : DropdownButtonFormField<String>(
-                            value: _selectedStudent,
-                            decoration: const InputDecoration(
-                              labelText: 'Select Student',
-                              prefixIcon: Icon(Icons.person),
-                              border: OutlineInputBorder(),
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                                color: Color(0xFF00897B)))
+                        : Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: Colors.grey.shade200),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.shade300,
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
-                            items: _students.map((studentName) {
-                              return DropdownMenuItem(
-                                value: studentName,
-                                child: Text(studentName),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              setState(() => _selectedStudent = value);
-                            },
-                            validator: (value) {
-                              if (value == null)
-                                return 'Please select a student';
-                              return null;
-                            },
+                            child: DropdownButtonFormField<String>(
+                              value: _selectedStudent,
+                              decoration: InputDecoration(
+                                prefixIcon: Container(
+                                  margin: const EdgeInsets.all(12),
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF00897B)
+                                        .withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: const Icon(
+                                      Icons.person_outline_rounded,
+                                      color: Color(0xFF00897B),
+                                      size: 22),
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 16),
+                              ),
+                              items: _students.map((studentName) {
+                                return DropdownMenuItem(
+                                  value: studentName,
+                                  child: Text(studentName,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600)),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                setState(() => _selectedStudent = value);
+                              },
+                              validator: (value) {
+                                if (value == null)
+                                  return 'Please select a student';
+                                return null;
+                              },
+                            ),
                           ),
 
-                    const SizedBox(height: 24),
-
-                    
-                    const Text(
-                      'Attendance Status',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(height: 28),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 12),
+                      child: Text(
+                        'Mark Status',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
-                          child: _StatusButton(
+                          child: _StatusOption(
                             label: 'Present',
                             icon: Icons.check_circle,
-                            color: Colors.green,
+                            color: const Color(0xFF00897B),
                             isSelected: _selectedStatus == 'present',
                             onTap: () =>
                                 setState(() => _selectedStatus = 'present'),
@@ -260,10 +400,10 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _StatusButton(
+                          child: _StatusOption(
                             label: 'Absent',
                             icon: Icons.cancel,
-                            color: Colors.red,
+                            color: const Color(0xFFD32F2F),
                             isSelected: _selectedStatus == 'absent',
                             onTap: () =>
                                 setState(() => _selectedStatus = 'absent'),
@@ -271,10 +411,10 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _StatusButton(
+                          child: _StatusOption(
                             label: 'Late',
-                            icon: Icons.access_time,
-                            color: Colors.orange,
+                            icon: Icons.schedule,
+                            color: const Color(0xFFF57C00),
                             isSelected: _selectedStatus == 'late',
                             onTap: () =>
                                 setState(() => _selectedStatus = 'late'),
@@ -284,29 +424,59 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                     ),
 
                     const SizedBox(height: 24),
-
-                    TextFormField(
-                      controller: _notesController,
-                      decoration: const InputDecoration(
-                        labelText: 'Notes (Optional)',
-                        hintText: 'Add any additional notes...',
-                        prefixIcon: Icon(Icons.note),
-                        border: OutlineInputBorder(),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text(
+                        'Additional Notes (Optional)',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
-                      maxLines: 3,
                     ),
-
-                    const SizedBox(height: 24),
-
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.grey.shade200),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.shade300,
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: TextFormField(
+                        controller: _notesController,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          hintText: 'Enter any remarks or notes...',
+                          hintStyle: TextStyle(color: Colors.grey.shade400),
+                          prefixIcon: const Padding(
+                            padding:
+                                EdgeInsets.only(bottom: 70, left: 12, top: 12),
+                            child: Icon(Icons.edit_note_rounded,
+                                color: Color(0xFF00897B)),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.all(16),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
                     SizedBox(
                       height: 56,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _submitAttendance,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
+                          backgroundColor: const Color(0xFF00897B),
                           foregroundColor: Colors.white,
+                          elevation: 4,
+                          shadowColor: const Color(0xFF00897B).withOpacity(0.5),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                         child: _isLoading
@@ -315,15 +485,23 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                                 width: 24,
                                 child: CircularProgressIndicator(
                                   color: Colors.white,
-                                  strokeWidth: 2,
+                                  strokeWidth: 3,
                                 ),
                               )
-                            : const Text(
-                                'Submit Attendance',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  Icon(Icons.save_rounded, size: 24),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    'Submit Record',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                       ),
                     ),
@@ -335,14 +513,14 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
   }
 }
 
-class _StatusButton extends StatelessWidget {
+class _StatusOption extends StatelessWidget {
   final String label;
   final IconData icon;
   final Color color;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _StatusButton({
+  const _StatusOption({
     required this.label,
     required this.icon,
     required this.color,
@@ -354,30 +532,46 @@ class _StatusButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.1) : Colors.grey.shade100,
+          color: isSelected ? color : Colors.white,
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSelected ? color : Colors.grey.shade300,
-            width: isSelected ? 2 : 1,
+            width: isSelected ? 2.5 : 1.5,
           ),
-          borderRadius: BorderRadius.circular(12),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: color.withOpacity(0.4),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: Colors.grey.shade300,
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
         ),
         child: Column(
           children: [
             Icon(
               icon,
-              color: isSelected ? color : Colors.grey,
-              size: 32,
+              color: isSelected ? Colors.white : color,
+              size: 34,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? color : Colors.grey,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? Colors.white : color,
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
               ),
             ),
           ],
